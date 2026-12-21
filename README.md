@@ -1,5 +1,15 @@
 # Endor Labs for Codex
 
+```text
+##### #   # ####   ###  ####    #      ###  ####   ####
+#     ##  # #   # #   # #   #   #     #   # #   # #
+####  # # # #   # #   # ####    #     ##### ####   ###
+#     #  ## #   # #   # #  #    #     #   # #   #     #
+##### #   # ####   ###  #   #   ##### #   # ####  ####
+
+---------------------[ FOR CODEX ]---------------------
+```
+
 Ask Codex to check a package before you install it, explain an advisory, or look up an existing Endor Labs finding. This community plugin uses the local `endorctl` CLI to connect Codex to the [Endor Labs MCP server](https://docs.endorlabs.com/setup-deployment/mcp/index).
 
 **No organization namespace or admin access?** Start with the [free developer workflow](https://www.endorlabs.com/platform/developer). We verified the public package check below without configuring an organization namespace.
