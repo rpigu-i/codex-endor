@@ -52,6 +52,84 @@ In our live test, Endor Labs checked exactly `4.17.20`, returned three vulnerabi
 
 The bundled [endor-query skill](plugins/endor-labs/skills/endor-query/SKILL.md) guides these requests. For the most precise results, include the package ecosystem, name and exact version, or point Codex to a lockfile.
 
+## Scan Bazel targets
+
+The [endor-bazel skill](plugins/endor-labs/skills/endor-bazel/SKILL.md) supports two workflows. Specify a mode in your prompt. Without a configured namespace the skill defaults to free package checks. Both workflows require Python 3.8+, Bazel and endorctl. Use trusted workspaces because Bazel can execute code and fetch dependencies.
+
+### Try the bundled Bazel example
+
+The [sample project](plugins/endor-labs/skills/endor-bazel/examples/free-demo/BUILD.bazel) uses a package URL tag to model a dependency. It never installs or executes lodash. You can try it without a namespace or a project of your own.
+
+In Codex, ask “Run the bundled Endor Labs Bazel demo locally and show me the dependency map.” Or run this from the repository root with Python 3.8+ and Bazel on PATH.
+
+```sh
+sh plugins/endor-labs/skills/endor-bazel/scripts/demo.sh
+```
+
+The script copies the project to a temporary directory, queries Bazel and checks the result. Bazel may download build metadata. This step makes no Endor Labs lookup.
+
+```text
+PASS: one package, two consumers, one incomplete target.
+//:app     ─┐
+            ├── //:lodash  →  npm lodash 4.17.20
+//:worker  ─┘
+//:other   →  no package metadata (incomplete)
+```
+
+For a live report, install `endorctl` and run the following command. Complete browser sign-in if prompted. The script verifies the inventory before sending a single package lookup for npm lodash 4.17.20.
+
+```sh
+sh plugins/endor-labs/skills/endor-bazel/scripts/demo.sh --live
+```
+
+In our live run, both consumers shared three advisories, zero malware detections and a recommended upgrade to 4.18.1. These results can change. Look for `risk` in the JSON report. A `lookup_error` means the check failed. The deliberately empty target stays under `incomplete_targets` even when the lookup succeeds.
+
+To test the copy installed into a temporary Codex profile, run `sh test-install.sh --bazel`. This runs the package tests and the local demo.
+
+### Free package checks
+
+> Use free Endor Labs checks for //services/api:server and //jobs:worker. Show which targets use each affected package and list any gaps.
+
+Bazel discovers the dependency graph locally. The plugin checks each unique package version through MCP and associates the response with all selected consumers. Only package coordinates are passed as lookup arguments. Review private package names before sharing them. No organization namespace is required.
+
+To run manually from this checkout, replace the workspace and label below. Review the inventory before running the second block.
+
+```sh
+scripts=plugins/endor-labs/skills/endor-bazel/scripts
+inventory=$(mktemp)
+python3 "$scripts/free.py" /path/to/workspace --target //services/api:server > "$inventory"
+cat "$inventory"
+```
+
+```sh
+python3 -B "$scripts/check.py" < "$inventory"
+```
+
+Discovery accepts repeated `--target` labels or one `--query`. It reads Maven coordinate tags, npm package store attributes and package URL tags. For other dependencies pass `--map FILE` with exact Bazel labels and verified versions from your lockfile. For example, a mapping file could contain `{"@pip//requests:pkg":["python","requests","2.32.3"]}`.
+
+Review `incomplete_targets`, `unused_mappings` and per-package `lookup_error` fields. An empty list under a target means no package was resolved. Discovery exits with code 3 if nothing resolves. This workflow excludes implicit and tool dependencies, can miss untagged packages and cannot establish runtime reachability or evaluate enterprise policies.
+
+### Enterprise scans
+
+Use the native [Endor Labs CLI](https://docs.endorlabs.com/developers-api/cli/commands/scan) with a namespace and scan permissions. Request enterprise mode explicitly to keep native scan scope and policy settings separate from free lookups.
+
+Open a trusted Bazel project in Codex and try these prompts.
+
+- “Preview an Endor Labs scan of //services/api:server without running it.”
+- “Use Endor Labs to scan the Java binaries under //services/... with our .bazelrc and include internal targets.”
+- “Which Bazel targets depend on @maven//:org_example_lib? Show a dependency path.” Replace the example with a label from your workspace.
+- “Scan only the Bazel binaries affected by my uncommitted changes. Flag files you can’t map to targets.”
+
+The command preview requires Python 3.8+ and a workspace root. To try it from this checkout, replace the example path and label.
+
+```sh
+python3 plugins/endor-labs/skills/endor-bazel/scripts/scan.py /path/to/workspace --target //services/api:server
+```
+
+Add `--run` to execute. Use repeated `--target` arguments, a single `--query`, or `--defaults` for CLI discovery. In endorctl v1.7.1344 the default query selects Python and Java binaries only. Use `--help` for exclusions, aspects and other options.
+
+Live scans require `bazel` and `endorctl` on PATH and an Endor Labs identity with scan access. Bazel can run workspace code and fetch dependencies. The helper uses PR mode and sends scan data to Endor Labs. The native CLI requires a namespace. If access fails, explicitly request free package checks to switch modes. Graph queries identify possible dependencies and do not establish runtime reachability.
+
 ## Look up organization records
 
 For private projects, findings, scan results and policies, use an identity with read access to the relevant namespace. Replace the example value below and launch Codex from the same shell.
@@ -69,7 +147,7 @@ Try one of these prompts with an exact project name or finding UUID.
 
 > Retrieve the Endor Labs finding with UUID <finding-uuid>. Summarize its severity, status and recommended fix. Omit any secret values.
 
-The MCP server runs locally and communicates with Endor Labs cloud. Before requesting a repository scan, confirm which files and data your organization permits you to share. Available tools depend on your access. We verified the public package lookup only. Private queries and repository scans remain untested.
+The MCP server runs locally and communicates with Endor Labs cloud. Before requesting a repository scan, confirm which files and data your organization permits you to share. Available tools depend on your access. We verified the public package lookup only. Private queries and a successful enterprise scan remain unverified.
 
 ## Troubleshooting
 
@@ -82,7 +160,7 @@ The MCP server runs locally and communicates with Endor Labs cloud. Before reque
 
 ## Test the package locally
 
-Run `sh test-install.sh` from the repository root with Codex and Python 3 installed. The script installs into a temporary Codex profile, checks the packaged files and MCP registration, then removes the profile. It does not install into your usual profile, start `endorctl` or contact Endor Labs. Use the first package check above to test live access.
+Run `sh test-install.sh` from the repository root with Codex and Python 3 installed. The script installs into a temporary Codex profile, checks the packaged files and MCP registration, tests Bazel command handling with simulated executables, then removes the profile. It does not install into your usual profile, start `endorctl` or contact Endor Labs. Use the first package check above to test live access.
 
 ## Uninstall
 
