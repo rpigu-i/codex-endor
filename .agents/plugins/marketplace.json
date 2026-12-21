@@ -1,0 +1,10 @@
+{
+  "name": "codex-endor",
+  "interface": {"displayName": "Codex Endor"},
+  "plugins": [{
+    "name": "endor-labs",
+    "source": {"source": "local", "path": "./plugins/endor-labs"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+    "category": "Security"
+  }]
+}
