@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "endor-cli-tools": {
+      "command": "endorctl",
+      "args": ["ai-tools", "mcp-server"],
+      "env_vars": ["ENDOR_NAMESPACE", "ENDOR_API", "ENDOR_MCP_SERVER_AUTH_MODE", "ENDOR_MCP_SERVER_AUTH_TENANT"],
+      "startup_timeout_sec": 120
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "endor-labs",
+  "version": "0.1.0",
+  "description": "Check dependency risk and look up projects, findings and policies through the Endor Labs MCP server.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Endor Labs",
+        "shortDescription": "Check packages and inspect Endor Labs records",
+        "defaultPrompt": [
+          "Check npm lodash 4.17.20 for known risks in Endor Labs.",
+          "Look up an Endor Labs project by name."
+        ]
+      }
+    }
+  }
+}

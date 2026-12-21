@@ -1,0 +1,42 @@
+# Local environment and authentication
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc
+.aws/
+.ssh/
+secrets/
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Endor CLI configuration, binaries and scan output
+.endorctl/
+.endor/
+endorctl.yaml
+endorctl.yml
+endorctl.json
+endorctl
+endorctl.exe
+*.sarif
+*.sarif.json
+/scan-results/
+
+# Local Codex state and MCP overrides. Ship the plugin's MCP definition.
+.codex/
+.codex-home/
+.mcp.local.json
+.mcp.json
+!/plugins/endor-labs/.mcp.json
+
+# Editor, OS and temporary files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log
+*.tmp
+*~
