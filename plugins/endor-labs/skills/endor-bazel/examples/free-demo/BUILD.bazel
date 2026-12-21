@@ -1,0 +1,4 @@
+filegroup(name="lodash", tags=["pkg:npm/lodash@4.17.20"])
+filegroup(name="app", srcs=[":lodash"])
+filegroup(name="worker", srcs=[":lodash"])
+filegroup(name="other")
